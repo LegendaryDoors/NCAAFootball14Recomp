@@ -166,6 +166,14 @@ class Ncaafootball14App : public rex::ReXApp {
       REXLOG_ERROR("could not order in-game service startup; mascot pregame may crash");
     }
 
+    // The SDK's asynchronous mode skips any draw whose shader is still
+    // compiling. The title paints the daylight field once per game, so a
+    // skipped draw there leaves the field black for the whole game.
+    if (rex::cvar::GetFlagSource("async_shader_compilation") == rex::cvar::Source::kDefault &&
+        !rex::cvar::SetFlagByName("async_shader_compilation", "false")) {
+      REXLOG_ERROR("could not disable asynchronous shaders; the field may render black");
+    }
+
     if (std::getenv("REX_NCAA_NO_READBACK") != nullptr) {
       REXLOG_WARN("REX_NCAA_NO_READBACK set; the field will render black in daylight");
       return;
